@@ -149,7 +149,9 @@ func readMeetCode(i *instance) string {
 
 // fingerprintPattern finds the fingerprint on the confirm screen: three
 // pairs from the meeting alphabet, joined by dashes.
-var fingerprintPattern = regexp.MustCompile(`\b([0-9A-HJKMNP-TV-Z]{2}-[0-9A-HJKMNP-TV-Z]{2}-[0-9A-HJKMNP-TV-Z]{2})\b`)
+var fingerprintPattern = regexp.MustCompile(
+	`\b([0-9A-HJKMNP-TV-Z]{2}-[0-9A-HJKMNP-TV-Z]{2}-[0-9A-HJKMNP-TV-Z]{2})\b`,
+)
 
 func readFingerprint(i *instance) string {
 	i.t.Helper()

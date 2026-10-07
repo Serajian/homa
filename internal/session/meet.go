@@ -34,7 +34,9 @@ var ErrMeetRefused = errors.New("session: the meeting was not confirmed")
 // to the key they introduced themselves with. It means the fingerprint two
 // people compared was not a fingerprint of what actually arrived, so the
 // meeting is worthless whatever they agreed.
-var ErrMeetMismatch = errors.New("session: the address does not belong to the key that was confirmed")
+var ErrMeetMismatch = errors.New(
+	"session: the address does not belong to the key that was confirmed",
+)
 
 // Me is what this machine tells a meeting about itself: the name to show,
 // the permanent public key, which is not a secret, and the address, which
@@ -128,7 +130,9 @@ func (m *Meeting) Greet(ctx context.Context) (Them, error) {
 		// Both sides deriving one identity from the code is expected; both
 		// presenting one permanent key is not. It means we are talking to
 		// ourselves, which is what a code typed into the wrong window does.
-		return Them{}, errors.New("session: that is this machine's own key; the meeting needs two machines")
+		return Them{}, errors.New(
+			"session: that is this machine's own key; the meeting needs two machines",
+		)
 	}
 
 	m.them = Them{

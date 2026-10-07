@@ -198,7 +198,10 @@ func TestMeetingConfirmNeedsAGreeting(t *testing.T) {
 func TestMeetingConfirmNeedsAKeyReader(t *testing.T) {
 	ca, cb := connPair(t)
 	a := NewMeeting(ca, Me{Nick: "alice", Key: "nodekey:aaaa", Addr: meetAddrFor("nodekey:aaaa")})
-	b := NewMeeting(cb, Me{Nick: "bob", Key: "nodekey:bbbb", Addr: meetAddrFor("nodekey:bbbb"), KeyOf: keyOf})
+	b := NewMeeting(
+		cb,
+		Me{Nick: "bob", Key: "nodekey:bbbb", Addr: meetAddrFor("nodekey:bbbb"), KeyOf: keyOf},
+	)
 	t.Cleanup(func() {
 		_ = a.Close()
 		_ = b.Close()
