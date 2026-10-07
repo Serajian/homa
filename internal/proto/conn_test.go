@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"sync"
@@ -54,7 +55,7 @@ func TestRoundTripEveryFrameType(t *testing.T) {
 			name:    "hello",
 			send:    func(c *Conn) error { return c.WriteJSON(TypeHello, Hello{Nick: "bob", Version: Version}) },
 			want:    TypeHello,
-			payload: []byte(`{"nick":"bob","version":3}`),
+			payload: []byte(fmt.Sprintf(`{"nick":"bob","version":%d}`, Version)),
 		},
 		{
 			name:    "text",
@@ -101,6 +102,32 @@ func TestRoundTripEveryFrameType(t *testing.T) {
 			name: "accept",
 			send: func(c *Conn) error { return c.WriteAccept() },
 			want: TypeAccept,
+		},
+		{
+			name:    "file cancel",
+			send:    func(c *Conn) error { return c.WriteJSON(TypeFileCancel, FileCancel{ID: 7}) },
+			want:    TypeFileCancel,
+			payload: []byte(`{"id":7}`),
+		},
+		{
+			name:    "address",
+			send:    func(c *Conn) error { return c.WriteJSON(TypeAddress, Address{Addr: "abc"}) },
+			want:    TypeAddress,
+			payload: []byte(`{"addr":"abc"}`),
+		},
+		{
+			name: "meet",
+			send: func(c *Conn) error {
+				return c.WriteJSON(TypeMeet, Meet{Nick: "bob", Key: "nodekey:ab", Version: Version})
+			},
+			want: TypeMeet,
+			payload: []byte(fmt.Sprintf(
+				`{"nick":"bob","key":"nodekey:ab","version":%d}`, Version)),
+		},
+		{
+			name: "meet ok",
+			send: func(c *Conn) error { return c.Write(TypeMeetOK, nil) },
+			want: TypeMeetOK,
 		},
 	}
 

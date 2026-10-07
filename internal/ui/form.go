@@ -91,7 +91,7 @@ func (f *form) update(_ *styles, msg tea.Msg) (done, cancel bool) {
 	}
 
 	switch key.String() {
-	case "esc":
+	case keyEsc:
 		return false, true
 
 	case keyEnter:

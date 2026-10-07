@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/tailscale/tailcat"
+	"tailscale.com/types/key"
 )
 
 // dialedConn owns the client engine behind a dialed connection, so closing
@@ -38,6 +39,15 @@ func (d *dialedConn) Close() error {
 // deadline: reaching a peer can take a while when a direct path has to be
 // negotiated through the relay.
 func Dial(ctx context.Context, id *Identity, addr string) (net.Conn, error) {
+	return dial(ctx, id.pk.Private, addr)
+}
+
+// dial does the connecting, presenting priv as our key.
+//
+// A zero priv leaves tailcat to invent a throwaway one. That is what a
+// meeting needs: its identity is derived from a code and so belongs to both
+// sides, and WireGuard cannot hand-shake with itself.
+func dial(ctx context.Context, priv key.NodePrivate, addr string) (net.Conn, error) {
 	a, err := ParseAddr(addr)
 	if err != nil {
 		return nil, err
@@ -53,7 +63,7 @@ func Dial(ctx context.Context, id *Identity, addr string) (net.Conn, error) {
 	lg.Info("dialing peer")
 
 	c := tailcat.NewClient(a)
-	c.Key = id.pk.Private
+	c.Key = priv
 	c.Logf = tailcatLogf
 
 	conn, err := c.DialTCPPort(ctx, Port)

@@ -77,6 +77,6 @@ failure prints the screen, the control sequences met, and keeps the raw bytes
 in a file it names, which is how the grid itself was debugged.
 
 The README's screens come from the same place: `HOMA_FRAMES=<dir> go test
--tags live -run 'TestACallIsAskedAboutAndPutThrough|TestAFileCrossesAndKeepsItsContents' ./test/live/`
+-tags live -run 'TestACallIsAskedAboutAndPutThrough|TestAFileCrossesAndKeepsItsContents|TestTwoStrangersMeetWithACode' ./test/live/`
 writes each snapshot the two scenarios take into the directory, from homes
 under `/tmp/<name>` so the paths on screen read as a person's would.

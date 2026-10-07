@@ -14,7 +14,11 @@ import "time"
 //
 //	need to call back; and TypeFileCancel, so a transfer can be stopped
 //	from either end instead of only by leaving.
-const Version = 3
+//
+// 4: TypeMeet and TypeMeetOK, so two people with no way to send each other
+//
+//	an address can meet at one derived from a short spoken code.
+const Version = 4
 
 // VersionAccept is the first version whose peers send TypeAccept. A caller
 // talking to anything older has nothing to wait for, and must not wait.
@@ -29,6 +33,14 @@ const VersionCancel = 3
 // An older peer drops what it does not recognize, silently and by design, so
 // the sender has to know before offering rather than after being ignored.
 const VersionAddress = 3
+
+// VersionMeet is the first version whose peers understand a meeting. It is
+// not a gate the way the others are: a meeting happens at an address only a
+// homa that has this code can compute, so an older peer never arrives at one
+// to be turned away. It is recorded because the frames are part of the
+// version, and because what arrives at a meeting is checked rather than
+// trusted.
+const VersionMeet = 4
 
 // AnswerTimeout is how long the person being called may take to answer before
 // the caller is entitled to give up. It is an agreement between two peers, not

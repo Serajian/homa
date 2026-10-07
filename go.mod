@@ -10,6 +10,7 @@ require (
 	github.com/charmbracelet/x/exp/teatest/v2 v2.0.0-20260906004030-3986e9119cf9
 	github.com/creack/pty v1.1.24
 	github.com/tailscale/tailcat v0.6.0
+	go4.org/mem v0.0.0-20240501181205-ae6ca9944745
 	golang.org/x/term v0.45.0
 	tailscale.com v1.103.0-pre.0.20260904030409-31d8badb3bfb
 )
@@ -62,7 +63,6 @@ require (
 	github.com/u-root/u-root v0.14.0 // indirect
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/xo/terminfo v0.0.0-20220910002029-abceb7e1c41e // indirect
-	go4.org/mem v0.0.0-20240501181205-ae6ca9944745 // indirect
 	go4.org/netipx v0.0.0-20260823151212-3075585bcbeb // indirect
 	golang.org/x/crypto v0.55.0 // indirect
 	golang.org/x/exp v0.0.0-20260410095643-746e56fc9e2f // indirect

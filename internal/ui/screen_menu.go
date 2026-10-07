@@ -15,6 +15,7 @@ const (
 	actCall
 	actAdd
 	actContacts
+	actMeet
 	actAddress
 	actFiles
 	actSettings
@@ -47,6 +48,7 @@ func newMenu(book *contacts.Book) menuModel {
 			people,
 			{
 				{key: "n", text: "add a contact"},
+				{key: "p", text: "meet with a code: add each other"},
 				{key: "b", text: "contacts: rename, forget, call"},
 				{key: "m", text: "me: address, relay, key"},
 				{key: "f", text: "files: open where they arrive"},
@@ -93,6 +95,8 @@ func (mm *menuModel) key(k string) (menuAction, bool) {
 		return actAdd, true
 	case "b":
 		return actContacts, true
+	case "p":
+		return actMeet, true
 	case "f":
 		return actFiles, true
 	case "m", "a":

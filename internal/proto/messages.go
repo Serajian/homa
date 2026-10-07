@@ -53,6 +53,20 @@ type Address struct {
 	Addr string `json:"addr"`
 }
 
+// Meet introduces a peer at a meeting, where the two sides have never
+// exchanged anything but a spoken code.
+//
+// It carries what Hello carries and the one thing a meeting turns on: the
+// sender's permanent public key. That key is not a secret — it names a
+// machine without granting access to it — and it is what both sides hash
+// into the fingerprint two people then read to each other. The address,
+// which is a secret, follows only after both have confirmed.
+type Meet struct {
+	Nick    string `json:"nick"`
+	Key     string `json:"key"`
+	Version int    `json:"version"`
+}
+
 // DecodeJSON unmarshals a frame's payload into v.
 func DecodeJSON(f Frame, v any) error {
 	if err := json.Unmarshal(f.Payload, v); err != nil {

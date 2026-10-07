@@ -28,6 +28,14 @@ speaks in `net.Conn` and plain `string`. No tailcat or tailscale type appears in
 any signature outside it. Swapping the transport later means rewriting that one
 package. Do not leak those types outward, even "just for now".
 
+A meeting is where the first rule was nearly broken and was not. Checking that
+the address a peer sends belongs to the key it introduced itself with is part of
+the meeting's security, so it belongs in `session` — but only `peer` knows what
+an address is, and `session` importing it would put the transport one package
+lower than it has ever been. So `session.Me` carries a `KeyOf` function,
+`peer.AddrKey` is what the UI passes in, and a meeting with no way to make the
+check refuses rather than skipping it.
+
 **`internal/session` knows nothing about terminals; `internal/ui` knows nothing
 about wire formats.** A session reports through a `Handler` interface that the
 UI implements — in the full-screen interface, an adapter that turns each call
@@ -40,9 +48,9 @@ without the packages below noticing, and the seam an Android UI would reuse.
 | --- | --- |
 | `cmd/homa` | flags, logging setup, signals, wiring, exit codes |
 | `internal/ui` | the bubbletea program: one model, every event a message, every screen drawn whole; the first-run setup as a program of its own |
-| `internal/session` | handshake, read loop, text, file transfer, sanitizing |
+| `internal/session` | handshake, read loop, text, file transfer, sanitizing; a meeting's four-step exchange and its fingerprint |
 | `internal/proto` | frame layout, message structs, encode and decode |
-| `internal/peer` | identity, relay choice, listen, dial, remote key; `Relay`, `Probe` and key fingerprints for the screens, with no transport type on them |
+| `internal/peer` | identity, relay choice, listen, dial, remote key; the temporary identity a meeting code derives, and the address it names; `Relay`, `Probe` and key fingerprints for the screens, with no transport type on them |
 | `internal/update` | asks GitHub for the latest release, on request only; says the upgrade command |
 | `internal/config` | display name, download directory, validation |
 | `internal/contacts` | the address book, with its own locking |

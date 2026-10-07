@@ -56,6 +56,26 @@ func sanitizeAddr(s string) string {
 	return truncateRunes(s, MaxAddrLen)
 }
 
+// sanitizeKey makes a public key arriving from a peer safe to hold and,
+// more to the point, safe to compare. A key is a name of the form
+// nodekey:<hex>, so the colon belongs to it where it does not belong to an
+// address — running a key through sanitizeAddr silently drops it, and two
+// keys that were compared after different amounts of that are two keys that
+// never match.
+func sanitizeKey(s string) string {
+	s = strings.Map(func(r rune) rune {
+		switch {
+		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9':
+			return r
+		case r == ':':
+			return r
+		}
+		return -1 // drop
+	}, s)
+
+	return truncateRunes(s, MaxKeyLen)
+}
+
 // sanitizeNick makes a peer's announced name safe to print. It is stricter
 // than sanitizeText: a name sits inside a line of chat, so not even a
 // newline or a tab belongs in it.

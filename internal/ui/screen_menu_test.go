@@ -34,7 +34,7 @@ func TestMenuKeysMapToActionsAndEnterCallsTheCursor(t *testing.T) {
 	mm := newMenu(bookWith(t, "alice", "bob"))
 	cases := map[string]menuAction{
 		"1": actCall, "2": actCall, "enter": actCall,
-		"n": actAdd, "b": actContacts, "a": actAddress,
+		"n": actAdd, "p": actMeet, "b": actContacts, "a": actAddress,
 		"s": actSettings, "c": actClear, "h": actHelp, "r": actReset, "q": actQuit,
 	}
 	for k, want := range cases {
@@ -86,6 +86,7 @@ func TestMenuViewIsGroupedAndMarksTheCursor(t *testing.T) {
 		"     2  call ~bob\n" +
 		"\n" +
 		"     n  add a contact\n" +
+		"     p  meet with a code: add each other\n" +
 		"     b  contacts: rename, forget, call\n" +
 		"     m  me: address, relay, key\n" +
 		"     f  files: open where they arrive\n" +

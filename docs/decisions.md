@@ -417,3 +417,57 @@ found the hard way: the frame must begin at the top of the screen, because the r
 repaints only the lines that changed, from where it believes the frame began, and lines
 scrolled away by a frame drawn lower stay wrong for good. So the screen is cleared and
 the cursor homed once, before the program starts. The scrollback is not touched.
+
+**A meeting is a short code and a fingerprint, and the code is not a secret.** Two
+people on separate servers with nothing but a terminal each cannot send one another a
+two-hundred-character address: there is no channel between them. `p` at the menu solves
+it without a server of ours, because an address is a pure function of a private key —
+both sides stretch the same six digits into the same key with PBKDF2 and compute the same
+address, one listens there, the other calls, and they meet at a DERP relay that was
+already in use.
+
+What a short code cannot do is carry an address. A `ConnInfo` holds three independent
+32-byte keys and a region: ninety-six bytes of key material, which is about a hundred and
+twenty-eight base64url characters at the very least. Nothing a person reads down a phone
+line comes close, so the code is a pointer, never a payload.
+
+Six digits, not four. Four is ten thousand states, which a machine sweeps in about ten
+seconds, and the failure that matters is not impersonation — the fingerprint catches that
+— but that every meeting is found and spoiled, with the "close after a few bad attempts"
+guard turning into the attacker's tool for closing yours. Six digits is a million, three
+hours to sweep, and the derivation is deliberately slow (600,000 PBKDF2 iterations, about
+a tenth of a second) so the honest side pays that once and a sweep pays it a million
+times. Three minutes of life, single use.
+
+**The fingerprint is what makes it safe, and the address check is what makes the
+fingerprint worth anything.** Six symbols from a 32-character alphabet with no I, L, O or
+U — thirty bits — hashed from both permanent public keys, sorted so neither side has to
+know who is who. Two people read it aloud; if it differs, somebody else answered, and the
+worst case is a meeting that did not happen rather than a stranger in the address book.
+But a fingerprint of two keys proves only that both sides hashed the same two keys.
+Somebody who knew a third party's key could introduce themselves with it, pass the
+comparison, and then hand over an address of their own — so the address that arrives is
+checked against the key that was confirmed, and a mismatch ends the meeting. The public
+key goes first because it is not a secret; the address, which is, waits for both MEET_OKs.
+
+**The relay for a meeting is fixed, and the identity is thrown away.** A real identity
+measures the relays and freezes the nearest into its address. A meeting cannot: both sides
+have to pick the same relay from the code alone, and a difference of one would leave them
+waiting in different places. So it is Frankfurt, the middle of the four regions tailcat
+offers, and nobody notices — a meeting is a few hundred bytes over a few seconds. The
+derived identity is a second tunnel alongside the normal listener (tailcat holds both in
+one process; it was measured), and it comes down the moment the meeting ends, whichever
+way it ends, because a key derived from six digits must not outlive the screen.
+
+**A contact met this way has a key from the start.** Everywhere else a contact has an
+address but no key until the first call, so the first call *from* them shows a `~`. A
+meeting confirmed a key by fingerprint a moment earlier, so it is saved with the address
+and the far side is known by name immediately. The gap this closes is the one
+`peer.RemoteKeyPrefix` documents.
+
+**The gap between the introduction and a keypress has to be watched.** While two people
+read a fingerprint to each other, nothing on either side is reading the connection, so one
+of them walking away says so into a socket nobody is listening to — the other waits at a
+screen that will never change. A live run showed exactly that. `Meeting.Watch` reads the
+one frame that can arrive in that gap, and `Confirm` takes the watcher's answer rather
+than reading for itself, because two readers on one connection is a race.

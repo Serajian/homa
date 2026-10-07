@@ -227,6 +227,10 @@ to reach somebody, they give you their address and you add it with n. m
 shows yours for them to do the same. Treat it like a password: whoever
 has it can call you. b is the address book: renaming, forgetting, calling.
 
+p is for when you cannot send each other an address at all: one of you
+makes a six-digit code and the other types it. You then read a fingerprint
+to each other, and nothing is saved unless it matches on both sides.
+
 u asks GitHub whether a newer release is out, and says how to get it.
 It is the only time homa reaches anything but the relay, and only
 because you asked.

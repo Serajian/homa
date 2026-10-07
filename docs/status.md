@@ -82,6 +82,17 @@ version 3. The open front is version 3, in [todo.md](todo.md). Working today:
   changed takes the new one when they are named, `/add bob`, because that
   replaces what is on disk and the tunnel has already proved they are bob
 
+- a meeting, for two people who have no way to send each other an address at
+  all: `p` at the menu, one side makes a six-digit code and the other types
+  it, both derive the same temporary identity from those digits and meet at
+  the relay homa already uses. No server, and nothing of ours in the middle.
+  The code only finds; what makes it safe is a six-symbol fingerprint of both
+  public keys, the same on both screens, that the two people read to each
+  other — and a check that the address which arrives belongs to the key they
+  confirmed. Nothing is exchanged until both have said yes, and a contact met
+  this way has the key from the start, so their first call arrives by name.
+  Three minutes, once, then the derived identity is thrown away
+
 - a message wider than the terminal wraps under the name column instead of
   being cut, so a pasted paragraph can be read; making the window wider or
   narrower wraps again what is already on the screen

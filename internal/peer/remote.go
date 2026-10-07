@@ -2,6 +2,7 @@ package peer
 
 import (
 	"encoding/hex"
+	"fmt"
 	"net"
 	"net/netip"
 
@@ -104,4 +105,25 @@ func RemoteKeyPrefix(conn net.Conn) string {
 
 	b := addr.As16()
 	return keyMark + hex.EncodeToString(b[len(b)-addrKeyBytes:])
+}
+
+// AddrKey is the public key an address belongs to.
+//
+// An address carries the key of the machine it reaches, so the two can be
+// checked against each other. A meeting needs exactly that: the far side
+// names its key before any address is sent, two people confirm a
+// fingerprint of those keys, and then the address that arrives has to be
+// the one belonging to the key they confirmed. Without this check, somebody
+// who knew a third party's key could pass the fingerprint and then hand
+// over an address of their own.
+func AddrKey(addr string) (string, error) {
+	a, err := ParseAddr(addr)
+	if err != nil {
+		return "", err
+	}
+	info, err := tailcat.ParseAddr(a)
+	if err != nil {
+		return "", fmt.Errorf("peer: reading the address: %w", err)
+	}
+	return info.ServerPublic.String(), nil
 }

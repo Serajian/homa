@@ -24,6 +24,8 @@ a length, a type, and a payload:
 | `0x09` | ACCEPT | empty | the person took your call |
 | `0x0a` | ADDRESS | JSON | here is my address, so you can call me back |
 | `0x0b` | FILE_CANCEL | JSON | id: stop this transfer |
+| `0x0c` | MEET | JSON | nick, public key, version: who I am at a meeting |
+| `0x0d` | MEET_OK | empty | the fingerprint matched on my side |
 
 ACCEPT is version 2 of the protocol, and the only frame a caller waits for. A
 peer announcing version 1 never sends it, so a caller seeing version 1 does not
@@ -97,6 +99,51 @@ the caller gives up with a keypress and stays in homa.
 **An older peer** never sends `ACCEPT`. The caller reads the version out of
 `HELLO` and does not wait for one, and a version 1 peer skips the frame it does
 not recognise. See [decisions.md](decisions.md).
+
+MEET and MEET_OK are version 4, and they are the only frames that never travel
+over an ordinary connection. They belong to a meeting: a short exchange at an
+address derived from a six-digit code that two people said to each other,
+because they had no way to send a two-hundred-character address at all.
+
+A meeting is four steps, in this order, and every one of them can end it:
+
+```mermaid
+sequenceDiagram
+    participant A as The side that waits
+    participant B as The side that calls
+
+    Note over A,B: both derived this address from the same spoken code
+
+    A->>B: MEET {nick, key, version}
+    B->>A: MEET {nick, key, version}
+
+    Note over A,B: both hash the two keys into the same fingerprint
+    Note over A,B: two people read it to each other
+
+    A->>B: MEET_OK
+    B->>A: MEET_OK
+
+    A->>B: ADDRESS {addr}
+    B->>A: ADDRESS {addr}
+
+    Note over A,B: each checks the address against the key it confirmed
+```
+
+The key in MEET is a public key, which is not a secret: it names a machine
+without granting access to it. The address is the secret, and it moves only
+after both sides have sent MEET_OK — so somebody who merely guessed the code
+comes away with nothing.
+
+The last step is the one that is easy to leave out. A fingerprint of two keys
+proves only that both sides hashed the same two keys; somebody who knew a third
+party's key could introduce themselves with it, pass the comparison, and then
+hand over an address of their own. So the address that arrives has to belong to
+the key that was confirmed, and a mismatch ends the meeting rather than being
+reported as a detail.
+
+There is no version gate on these. A meeting happens at an address that only a
+homa knowing this derivation can compute, so an older peer never arrives at one
+to be turned away.
 
 ## A transfer
 

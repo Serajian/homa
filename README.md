@@ -135,6 +135,73 @@ Colour is on when the terminal can show it, and never carries anything the
 text does not: `NO_COLOR`, `TERM=dumb` or `homa -no-color` turn it off, and a
 pipe or a log file gets plain text.
 
+## When you cannot send an address
+
+Everything above assumes you have some way to send Bob two hundred characters.
+Two people on separate servers, with nothing but a terminal each, often do not.
+
+`p` at the menu is for that. One of you makes a six-digit code and says it out
+loud — down a phone line, across a room — and the other types it. Both machines
+derive the same temporary address from those digits and meet there. No server of
+ours is involved; the relay homa already uses is the whole of it.
+
+```
+  >_ homa                                                alice  ·  tcpGFwWCBnvi...  ·  ● listening
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+  meet
+
+  YOUR CODE
+  953 627
+
+  Say it to them, and have them press 2 here. It works for 3m 00s.
+
+  waiting for them to call in…
+
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+   Esc  give up
+```
+
+Bob presses `p`, then `2`, and types `953 627`. A moment later both screens show
+the same thing:
+
+```
+  >_ homa                                                alice  ·  tcpGFwWCBnvi...  ·  ● listening
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+  meet
+
+  Somebody is here, calling themselves bob.
+
+  FINGERPRINT
+  1H-M7-H3
+
+  Read it to them. If they are seeing the same three pairs, it is them, and your addresses can
+  cross. If not, somebody else answered: say no.
+
+     y  it matches — swap addresses
+     n  it does not match
+
+ ──────────────────────────────────────────────────────────────────────────────────────────────────
+   y  matches    n  no
+```
+
+**This is the part that matters.** The code is six digits, which is nothing to a
+machine, so it is for *finding* each other and proves nothing about who turned
+up. The fingerprint is what proves it: both sides hash both public keys, so the
+three pairs are the same on both screens only if the two of you are really
+talking to each other. Read them aloud. If they differ, somebody else answered
+the code — say `n`, and nothing has been sent.
+
+When both of you press `y`, and only then, the addresses cross. Each side checks
+that the address it received belongs to the key it just confirmed, so somebody
+who knew your friend's key cannot pass the comparison and then hand over an
+address of their own. Then you name each other, and you are in each other's
+address books — with the key as well, so the first call arrives by name rather
+than as a stranger.
+
+A code works for three minutes, once.
+
 ## A real session
 
 Screens from two homa processes on pseudo-terminals, taken by the live tests
@@ -150,6 +217,7 @@ Bob's menu, with Alice in it:
   PEOPLE                                      HOMA
 
   ▸  1  call alice                               n  add a contact
+                                                 p  meet with a code: add each other
                                                  b  contacts: rename, forget, call
                                                  m  me: address, relay, key
                                                  f  files: open where they arrive
@@ -178,6 +246,7 @@ Bob presses `1`. On Alice's screen, the one box the interface draws:
   PEOPLE                                      HOMA
 
     nobody yet                                   n  add a contact
+                                                 p  meet with a code: add each other
     n adds a contact, m shows yours              b  contacts: rename, forget, call
                                                  m  me: address, relay, key
                                                  f  files: open where they arrive

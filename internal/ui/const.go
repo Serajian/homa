@@ -68,6 +68,7 @@ const (
 	keyLeft   = "left"
 	keyRight  = "right"
 	keyTab    = "tab"
+	keyEsc    = "esc"
 	keyQuit   = "ctrl+c"
 )
 
@@ -213,4 +214,25 @@ const (
 	bannerIndent   = "  "
 	bannerCols     = 48 // columns bannerArt needs, after the indent
 	bannerSplit    = 24 // where the prompt ends and the bubble begins
+)
+
+// A meeting's three bounds. The first is the one that matters: a code is
+// six digits, which is nothing to a machine, so what keeps a meeting safe
+// is the fingerprint two people compare — and what keeps the window small
+// enough to be worth comparing in is this.
+const (
+	// meetLifetime is how long a code works. Long enough to read it out
+	// and have somebody type it, short enough that a code is not sitting
+	// there to be found.
+	meetLifetime = 3 * time.Minute
+
+	// meetDialTimeout bounds calling a meeting. A code nobody is waiting
+	// at cannot refuse the call — there is nothing there to refuse — so
+	// this is what ends the attempt.
+	meetDialTimeout = 45 * time.Second
+
+	// meetSwapTimeout bounds the exchange after both sides confirm. By
+	// then the two are connected and only a few hundred bytes have to
+	// cross.
+	meetSwapTimeout = 30 * time.Second
 )

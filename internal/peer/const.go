@@ -3,6 +3,8 @@ package peer
 import (
 	"net/netip"
 	"time"
+
+	"tailscale.com/tailcfg"
 )
 
 // Port is the TCP port homa speaks on inside the tunnel. It is part of the
@@ -51,3 +53,40 @@ const relayNameTimeout = 500 * time.Millisecond
 // a ping through the relay, or a DERP map read from cache. A person is
 // waiting on a screen for the answer.
 const statusTimeout = 3 * time.Second
+
+// A meeting is how two people who have no way to send each other an address
+// add one another: they agree on a short code out loud, and both machines
+// derive the same temporary identity from it. The constants below are all
+// part of that agreement, so both sides must compute them identically.
+const (
+	// MeetCodeDigits is how long a meeting code is. Six digits is a
+	// million codes: short enough to read out over a phone, and long
+	// enough that the whole space cannot be swept inside the few minutes
+	// a code lives. It is not a secret and gives no privacy on its own —
+	// the fingerprint check is what makes a meeting safe. See
+	// docs/decisions.md.
+	MeetCodeDigits = 6
+
+	// meetSalt separates meeting keys from every other use of a code.
+	// It is public and fixed: both sides derive from it without talking.
+	meetSalt = "github.com/Serajian/homa meeting v1"
+
+	// meetIters is the PBKDF2 work factor. A code has about twenty bits
+	// in it, so the derivation is made deliberately slow: the honest side
+	// pays it once, while somebody sweeping the whole space pays it a
+	// million times. Measured at roughly a tenth of a second, which is
+	// invisible to a person waiting for a relay anyway.
+	meetIters = 600_000
+
+	// meetSecretLen is 32 bytes for the node key and 32 for the
+	// pre-shared key, derived in one pass.
+	meetSecretLen = 64
+)
+
+// meetRegion is the relay a meeting goes through. Both sides have to pick
+// the same one from the code alone, so it cannot be measured for latency
+// the way a real identity's region is: a difference of one would leave the
+// two sides waiting at different relays. Frankfurt is the middle of the
+// four regions tailcat offers, and a meeting is a few hundred bytes over a
+// few seconds, so its latency is never felt.
+const meetRegion tailcfg.DERPRegionID = 303

@@ -20,6 +20,8 @@ const (
 	TypeAccept     Type = 0x09
 	TypeAddress    Type = 0x0a
 	TypeFileCancel Type = 0x0b
+	TypeMeet       Type = 0x0c
+	TypeMeetOK     Type = 0x0d
 )
 
 func (t Type) String() string {
@@ -42,6 +44,10 @@ func (t Type) String() string {
 		return "ADDRESS"
 	case TypeFileCancel:
 		return "FILE_CANCEL"
+	case TypeMeet:
+		return "MEET"
+	case TypeMeetOK:
+		return "MEET_OK"
 	case TypeBye:
 		return "BYE"
 	case TypeAccept:

@@ -25,6 +25,7 @@ const (
 	screenContact
 	screenForm
 	screenPage
+	screenMeet
 )
 
 // formKind is which question a form on the screen is asking, so its
@@ -37,6 +38,8 @@ const (
 	formForget
 	formSettings
 	formReset
+	formMeetCode // the code somebody was given
+	formMeetName // what to call whoever was just met
 )
 
 // model is the whole interface: what is on the screen, and enough of what
@@ -64,6 +67,7 @@ type model struct {
 	form     *form
 	kind     formKind
 	page     *page
+	meet     *meetModel
 
 	// notice is one line under the body: a hint after a wrong key, why a
 	// call did not go through. The next key clears it. warn draws it in
@@ -97,6 +101,22 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width, m.height = msg.Width, msg.Height
 		if m.conv != nil {
 			m.conv.resize(m.width, m.height)
+		}
+		return m, nil
+
+	case meetUp:
+		return m.meetStarted(msg)
+	case meetArrived:
+		return m.meetConfirming(msg)
+	case meetSwapped:
+		return m.meetSwapped(msg)
+	case meetFailed:
+		return m.meetGaveUp(msg)
+	case meetTicked:
+		// Only the waiting screen has a countdown to redraw, and the tick
+		// stops with it rather than running for the life of the program.
+		if m.screen == screenMeet && m.meet != nil && m.meet.stage == meetWaiting {
+			return m, meetTick()
 		}
 		return m, nil
 
@@ -260,6 +280,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateContact(msg)
 		case screenForm:
 			return m.updateForm(msg)
+		case screenMeet:
+			return m.updateMeet(msg)
 		case screenPage:
 			if m.page.copyText != "" && msg.String() == "c" {
 				return m, copyToClipboard(m.page.copyText)
@@ -501,6 +523,10 @@ func (m model) updateMenu(msg tea.KeyPressMsg) (tea.Model, tea.Cmd) {
 			field{label: "A name for them"},
 			field{label: "Their address", check: checkAddr},
 		), screenMenu), nil
+	case actMeet:
+		m.meet = &meetModel{stage: meetChoose}
+		m.screen = screenMeet
+		return m, nil
 	case actContacts:
 		m.contacts = newContacts(m.deps.Book)
 		if len(m.contacts.list) == 0 {
@@ -607,6 +633,12 @@ func (m model) updateForm(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case formReset:
 		return m.reset()
+	case formMeetCode:
+		m.meet = &meetModel{stage: meetCalling, code: answers[0]}
+		m.screen = screenMeet
+		return m, meetJoin(m.ctx, m.deps, m.send, answers[0])
+	case formMeetName:
+		return m.keepMet(answers[0])
 	}
 	return m, nil
 }
@@ -857,6 +889,10 @@ func (m model) View() tea.View {
 			"b",
 			"back",
 		)
+	case screenMeet:
+		status, body, keys = m.header(), m.withBarAndNotice(
+			m.meet.view(m.st, m.width),
+		), m.footer(m.meet.footer()...)
 	case screenForm:
 		status, body, keys = m.header(), m.withBarAndNotice(
 			m.form.view(m.st),

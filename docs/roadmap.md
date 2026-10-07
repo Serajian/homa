@@ -123,9 +123,6 @@ nothing the first does not. So the work is where homa is actually weak:
 
 ## Not placed in any version
 
-- a short human-readable invite code that resolves to an address, in the spirit
-  of croc, so nobody has to paste two hundred characters. This is the single
-  biggest usability win still on the table
 - self-hosted DERP, so a group can run homa without touching Tailscale's relays.
   tailcat already allows it: a `tailcfg.DERPRegion` naming the relay's host can
   be put into the identity instead of a region number, and the address then

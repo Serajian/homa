@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/Serajian/homa/internal/peer"
+	"github.com/Serajian/homa/internal/session"
 	"github.com/Serajian/homa/internal/update"
 )
 
@@ -146,3 +147,35 @@ type sendFileFailed struct {
 	name string
 	err  error
 }
+
+// meetUp says a meeting is under way: the code is made and the listener is
+// up, or the call is going out. lv is what the model has to let go of when
+// the meeting ends.
+type meetUp struct {
+	code    string
+	until   time.Time // zero on the calling side, which shows no countdown
+	calling bool
+	lv      *live
+}
+
+// meetArrived says the two sides are connected and have introduced
+// themselves. Nothing in them is trusted; it is what two people now
+// compare.
+type meetArrived struct {
+	them    session.Them
+	meeting *session.Meeting
+}
+
+// meetSwapped carries the address the far side gave, once both confirmed.
+type meetSwapped struct{ addr string }
+
+// meetFailed is a meeting that did not happen. keepScreen is for the one
+// case the person can fix on the spot — a code typed wrong — where going
+// back to the menu would lose their place.
+type meetFailed struct {
+	err        error
+	keepScreen bool
+}
+
+// meetTicked redraws the countdown on the waiting screen.
+type meetTicked time.Time
