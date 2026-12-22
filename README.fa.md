@@ -30,7 +30,7 @@ macOS، با Homebrew:
 </div>
 
 ```sh
-brew install --cask Serajian/homa/homa
+brew install --cask Serajian/tap/homa
 ```
 
 <div dir="rtl">
