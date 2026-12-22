@@ -57,6 +57,11 @@ says instead, so a binary from a working tree names its commit.
 the `HOMEBREW_TAP_GITHUB_TOKEN` repository secret — because the token Actions provides can
 only write to this repository.
 
+New installs come from `Serajian/homebrew-tap`, which looks for a new release every hour and
+writes its own cask. The push to `Serajian/homebrew-homa` stays for everyone who installed
+from there: Homebrew does not move an installed cask to another third-party tap by itself,
+so without it they would be told that their old version is the latest.
+
 To release: `git tag v0.1.0 && git push origin v0.1.0`, then watch the Actions run.
 
 The release workflow ends by starting `.github/workflows/apt.yml` (a release made with

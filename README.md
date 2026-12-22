@@ -34,7 +34,7 @@ Install it below, run `homa` on both machines, and exchange addresses once.
 macOS, with Homebrew:
 
 ```sh
-brew install --cask Serajian/homa/homa
+brew install --cask Serajian/tap/homa
 ```
 
 Debian and Ubuntu, with apt — the repository is signed, and `apt upgrade`

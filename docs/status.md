@@ -45,7 +45,7 @@ version 3. The open front is version 3, in [todo.md](todo.md). Working today:
   GitHub renders, and the call-setup one also as a pannable page
 - `make lint` clean, hooks wired, Makefile covering build, format, lint, test,
   cross-compile
-- a release, v0.1.0: `brew install --cask Serajian/homa/homa` on macOS, a `.deb`
+- a release, v0.1.0: `brew install --cask Serajian/tap/homa` on macOS, a `.deb`
   on the release page for Debian and Ubuntu, archives for the rest, and
   `homa -version` naming the tag — all of it built by GoReleaser from a tag,
   the cask pushed to the tap by the same run
